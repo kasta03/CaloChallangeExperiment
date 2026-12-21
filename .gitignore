@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+external/
+data/*
+!data/README.md
+*.hdf5
+*.pt
+results/eval/
+results/run_*.log
