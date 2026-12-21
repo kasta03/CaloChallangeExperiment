@@ -8,7 +8,7 @@ dependencies = [
     "loguru",
     "matplotlib",
     "numpy",
-    "scikit-learn",
+    "scikit-learn",  # imported by the official evaluation script
     "torch",
 ]
 
@@ -32,10 +32,6 @@ extend-exclude = ["external", ".venv", "data", "results", "gan_baseline.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "T20", "UP", "B", "PLC0415"]
-
-[tool.ruff.lint.per-file-ignores]
-# The figure style module is shared with the report and kept as it is there.
-"agh_style.py" = ["E501"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

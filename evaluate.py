@@ -19,8 +19,7 @@ from shower_files import REFERENCE_FILE, RESULTS, TRAIN_FILE
 
 MODELS = ["geant4", "official", "mpnn", "gat", "gan"]
 REPEATS = 3
-# shortcut: width of the CaloGraph paper, not the script default 2048 (over 10 min per
-# run here); use 2048 for official numbers
+# shortcut: 512 units as in the CaloGraph paper; use 2048 for official numbers
 HIDDEN = 512
 
 

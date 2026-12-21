@@ -1,4 +1,4 @@
-"""Figures and summary tables for the report -> results/figures/ and results/*.csv."""
+"""Figures of the cell graph, the training curves and the shower features."""
 
 import argparse
 import contextlib
@@ -9,7 +9,7 @@ import numpy as np
 
 import agh_style as agh
 from external_code import CALOCHALLENGE, HighLevelFeatures, calograph_dataset
-from shower_files import REFERENCE_FILE, RESULTS, TRAIN_FILE, read_showers
+from shower_files import REFERENCE_FILE, RESULTS, read_showers
 
 FIGURES = RESULTS / "figures"
 LABEL = {
@@ -142,7 +142,7 @@ def plot_training_curves():
 
 
 def plot_shower_features():
-    """Feature distributions of Geant4 (filled) and each model (lines); energy.csv."""
+    """Feature distributions of Geant4 (filled) and each model (lines)."""
     panels = [
         (
             r"$E_{\mathrm{tot}} / E_{\mathrm{inc}}$",
@@ -167,16 +167,6 @@ def plot_shower_features():
         ("voxel energy [MeV]", np.logspace(0, 6.5, 66), "log", "log"),
     ]
     features = {}
-    energy = [
-        [
-            "sample",
-            "etot_einc_mean",
-            "etot_einc_std",
-            "etot_einc_mean_65536mev",
-            "etot_einc_std_65536mev",
-            "zero_voxel_share",
-        ]
-    ]
     for name in ("geant4", *LABEL):
         path = REFERENCE_FILE if name == "geant4" else RESULTS / f"{name}.hdf5"
         e_inc, showers = read_showers(path)
@@ -185,29 +175,14 @@ def plot_shower_features():
         with contextlib.chdir(CALOCHALLENGE):
             hlf = HighLevelFeatures("photon", filename="binning_dataset_1_photons.xml")
         hlf.CalculateFeatures(showers)
-        ratio = hlf.GetEtot() / e_inc[:, 0]
         features[name] = [
-            ratio,
+            hlf.GetEtot() / e_inc[:, 0],
             hlf.GetElayers()[1],
             hlf.GetElayers()[2],
             hlf.GetWidthEtas()[2],
             hlf.GetSparsity()[2],
             showers[showers > 0],
         ]
-        at_65536 = ratio[e_inc[:, 0] == 65536]
-        energy.append(
-            [
-                name,
-                ratio.mean(),
-                ratio.std(),
-                at_65536.mean(),
-                at_65536.std(),
-                (showers == 0).mean(),
-            ]
-        )
-    with open(RESULTS / "energy.csv", "w", newline="") as f:
-        csv.writer(f).writerows(energy)
-
     fig, axes = plt.subplots(2, 3, figsize=(12, 6.6))
     for i, (ax, (label, bins, xscale, yscale)) in enumerate(
         zip(axes.flat, panels, strict=True)
@@ -238,28 +213,6 @@ def plot_shower_features():
     fig.savefig(FIGURES / "features.png")
 
 
-def write_training_data_table():
-    e_inc, showers = read_showers(TRAIN_FILE)
-    e_inc = e_inc[:, 0]
-    ratio = showers.sum(1) / e_inc
-    rows = [
-        ["incident_energy_mev", "share_below_1mev", "etot_einc_mean", "etot_einc_std"]
-    ]
-    for value in np.unique(e_inc):
-        chosen = e_inc == value
-        rows.append(
-            [
-                int(value),
-                (showers[chosen] < 1).mean(),
-                ratio[chosen].mean(),
-                ratio[chosen].std(),
-            ]
-        )
-    rows.append(["all", (showers < 1).mean(), ratio.mean(), ratio.std()])
-    with open(RESULTS / "data.csv", "w", newline="") as f:
-        csv.writer(f).writerows(rows)
-
-
 if __name__ == "__main__":
     argparse.ArgumentParser(description=__doc__).parse_args()
     agh.apply()
@@ -267,4 +220,3 @@ if __name__ == "__main__":
     plot_cell_graph()
     plot_training_curves()
     plot_shower_features()
-    write_training_data_table()

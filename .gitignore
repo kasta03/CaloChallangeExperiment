@@ -1,8 +1,7 @@
 .venv/
 __pycache__/
 external/
-data/*
-!data/README.md
+data/
 *.hdf5
 *.pt
 results/eval/

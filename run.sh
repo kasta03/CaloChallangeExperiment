@@ -3,10 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 uv run pytest -q
-uv run python -W ignore diffusion.py official
-uv run python -W ignore diffusion.py mpnn
-uv run python -W ignore diffusion.py gat
-uv run python -W ignore gan.py
+uv run python diffusion.py official
+uv run python diffusion.py mpnn
+uv run python diffusion.py gat
+uv run python gan.py
 uv run python evaluate.py
-uv run python -W ignore speed.py
+uv run python speed.py
 uv run python plots.py
+uv run python tables.py

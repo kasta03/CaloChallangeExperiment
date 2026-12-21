@@ -17,7 +17,8 @@ from external_code import CONFIG
 from shower_files import REFERENCE_FILE, RESULTS, read_showers
 
 SHOWERS = 2000
-TRAINING_STEPS = 20
+TRAINING_STEPS = 100
+GAN_REPEATS = 100
 
 
 def parameter_count(model):
@@ -67,8 +68,8 @@ if __name__ == "__main__":
     generator = gan.build_generator().to(DEVICE).eval()
     generator.load_state_dict(torch.load(RESULTS / "gan.pt"))
     cond = torch.tensor(gan.condition(e_inc), dtype=torch.float32, device=DEVICE)
-    generation = milliseconds(gan_showers, generator, cond) / SHOWERS
-    rows.append(["gan", generation, parameter_count(generator), ""])
+    generation = milliseconds(gan_showers, generator, cond, repeats=GAN_REPEATS)
+    rows.append(["gan", generation / SHOWERS, parameter_count(generator), ""])
 
     x0, cond = diffusion.latent_and_condition(e_inc, showers)
     batch = CONFIG["batchsize"]

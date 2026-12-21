@@ -13,7 +13,7 @@ on Windows).
 
 ```sh
 bash scripts/clone_external.sh           # CaloGraph and the CaloChallenge evaluation code
-bash scripts/download_data.sh photons    # two files of 166 MB each from Zenodo
+bash scripts/download_data.sh            # two files of 174 MB each from Zenodo
 uv sync                                  # creates .venv with the locked dependencies
 ```
 
@@ -27,7 +27,8 @@ uv run python diffusion.py gat           # the same with the graph attention net
 uv run python gan.py                     # train the GAN for 300 epochs, then generate showers
 uv run python evaluate.py                # official evaluation of all generated showers
 uv run python speed.py                   # generation and training time
-uv run python plots.py                   # figures and summary tables
+uv run python plots.py                   # figures
+uv run python tables.py                  # summary tables
 ```
 
 `bash run.sh` runs these steps in this order and takes about 3 hours on an RTX 5080. `--epochs N`
@@ -53,7 +54,7 @@ script compares them with the Geant4 showers of that file in two ways:
 | CaloGraph, published weights | 0.812 ± 0.004 | 0.665 ± 0.006 | 0.0528 | 0.0032 | 0.0040 | 0.0002 | 5.3 | 823,617 |
 | CaloGraph MPNN, own training (100 epochs) | 0.849 ± 0.002 | 0.662 ± 0.003 | 0.1187 | 0.0019 | 0.0013 | 0.0001 | 5.3 | 823,617 |
 | **GAT** (100 epochs) | **0.800 ± 0.001** | **0.650 ± 0.003** | 0.1154 | 0.0017 | 0.0014 | 0.0001 | 6.9 | 914,817 |
-| WGAN-GP (300 epochs) | 0.998 ± 0.000 | 0.985 ± 0.001 | 0.2880 | 0.0309 | 0.0581 | 0.0064 | 0.0005 | 259,768 |
+| WGAN-GP (300 epochs) | 0.998 ± 0.000 | 0.985 ± 0.001 | 0.2880 | 0.0309 | 0.0581 | 0.0064 | 0.00014 | 259,768 |
 
 The first row compares the two Geant4 files with each other, so it shows the best values a model can
 reach. The time is measured on an RTX 5080 in batches of 1000 showers. The numbers are in
@@ -69,6 +70,10 @@ reach. The time is measured on an RTX 5080 in batches of 1000 showers. The numbe
 - The GAN gave usable showers only after two changes to the team notebook: the voxel energies are
   transformed in the same way as for the diffusion models, and the critic (the network that judges the
   showers) also receives the total energy of the shower.
+
+![Training curves of the diffusion models and of the GAN](results/figures/training.png)
+
+![Distributions of shower features for Geant4 and the generated showers](results/figures/features.png)
 
 ## Ours and third-party code
 
@@ -107,4 +112,3 @@ energies are new.
 - GAT: Veličković et al., ICLR 2018, <https://arxiv.org/abs/1710.10903>
 - GATv2: Brody, Alon, Yahav, <https://arxiv.org/abs/2105.14491>
 - WGAN-GP: Gulrajani et al., 2017, <https://arxiv.org/abs/1704.00028>
-- GAT in the DGL library: <https://www.dgl.ai/dgl_docs/generated/dgl.nn.pytorch.conv.GATConv.html>

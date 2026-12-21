@@ -41,7 +41,6 @@ def to_latent(showers, e_inc):
 
 
 def from_latent(z, e_inc):
-    # Same as unnormalize in CaloGraph's eval.py.
     y = 1 / (1 + np.exp(-(z * LOGIT_STD + LOGIT_MEAN)))
     fraction = np.clip((y - DATASET.alpha) / (1 - 2 * DATASET.alpha), 0, None)
     return fraction * DATASET.max_deposit * e_inc
@@ -95,15 +94,12 @@ class MessageNet(nn.Module):
         super().__init__()
         d = cfg["hidden_size"]
         self.init_network = MLP(cfg["input_size"], d, cfg["init_layers"])
-        self.node_update_networks = nn.ModuleList(
-            nn.ModuleDict(
-                {
-                    "net": MLP(3 * d, d, cfg["mpnn_layers"]),
-                    **({"gat": GAT(d, heads)} if heads else {}),
-                }
-            )
-            for _ in range(cfg["n_iter"])
-        )
+        self.node_update_networks = nn.ModuleList()
+        for _ in range(cfg["n_iter"]):
+            layer = nn.ModuleDict({"net": MLP(3 * d, d, cfg["mpnn_layers"])})
+            if heads:
+                layer["gat"] = GAT(d, heads)
+            self.node_update_networks.append(layer)
         self.register_buffer("src", DATASET.cell_to_cell_start, persistent=False)
         self.register_buffer("dst", DATASET.cell_to_cell_end, persistent=False)
         self.register_buffer(
@@ -223,8 +219,7 @@ def latent_and_condition(e_inc, showers):
 
 @functools.cache
 def validation_data():
-    # shortcut: these showers are also part of the evaluation reference; take a third
-    # file before selecting models on them
+    # shortcut: also the evaluation reference; use a third file to select models
     return latent_and_condition(*(a[:10000] for a in read_showers(REFERENCE_FILE)))
 
 
