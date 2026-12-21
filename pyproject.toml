@@ -28,7 +28,7 @@ torch = { index = "pytorch-cu128" }
 
 [tool.ruff]
 line-length = 88
-extend-exclude = ["external", ".venv", "data", "results"]
+extend-exclude = ["external", ".venv", "data", "results", "gan_baseline.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "T20", "UP", "B", "PLC0415"]
