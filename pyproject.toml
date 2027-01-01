@@ -1,0 +1,38 @@
+[project]
+name = "calo-gnn"
+version = "0.1.0"
+description = "Calorimeter shower generation with graph neural networks (CaloChallenge dataset 1)"
+requires-python = ">=3.12"
+dependencies = [
+    "h5py",
+    "loguru",
+    "matplotlib",
+    "numpy",
+    "scikit-learn",  # imported by the official evaluation script
+    "torch",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["external", ".venv", "data", "results", "gan_baseline.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "T20", "UP", "B", "PLC0415"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
